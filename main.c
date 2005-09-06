@@ -28,7 +28,6 @@ static void beep(unsigned short frequency)
 
 void entry(void)
 {
-	u32 code;
 	unsigned int beep_rqst;
 	
 	set_ipc_name("beep");
@@ -38,8 +37,9 @@ void entry(void)
 	grab_ioports(0x61, 1);
 	
 	while(1) {
-		receive_ipc(NULL , &code, &beep_rqst, sizeof(unsigned int), NULL, 0);
-		switch(code) {
+		struct ipc_mesg ipc_in = { .to = INVALID_PID, .copy_data = &beep_rqst, .copy_length = sizeof(unsigned int) };
+		receive_ipc(&ipc_in);
+		switch(ipc_in.message) {
 		case 0:
 			beep_stfu();
 			break;
